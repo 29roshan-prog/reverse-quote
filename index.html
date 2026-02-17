@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interior Reverse Quote Calculator</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f4f4f4;
+  padding:20px;
+}
+h1, h2 {
+  margin-top:30px;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  margin-bottom:15px;
+}
+th, td {
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+th {
+  background:#222;
+  color:#fff;
+}
+input, select {
+  width:100%;
+  padding:6px;
+}
+button {
+  padding:8px 16px;
+  margin:10px 0;
+  cursor:pointer;
+}
+.total-box {
+  background:#222;
+  color:#fff;
+  padding:15px;
+  font-size:18px;
+}
+.note {
+  font-size:13px;
+  color:#555;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Reverse Quote Calculator</h1>
+
+<!-- ================= MATERIALS ================= -->
+<h2>Materials (14% Wastage Applied)</h2>
+
+<table id="materialTable">
+  <tr>
+    <th>Material</th>
+    <th>Length</th>
+    <th>Breadth</th>
+    <th>SQFT</th>
+    <th>Rate</th>
+    <th>Base</th>
+    <th>14% Waste</th>
+    <th>Final</th>
+  </tr>
+
+  <tr>
+    <td>
+      <select class="material">
+        <option value="">Select</option>
+        <option>Plywood</option>
+        <option>MDF</option>
+        <option>HDHMR</option>
+        <option>Laminate</option>
+        <option>Board</option>
+        <option>Panel</option>
+        <option>Acrylic</option>
+        <option>Glass</option>
+        <option>Other</option>
+      </select>
+    </td>
+    <td><input type="number" class="l"></td>
+    <td><input type="number" class="b"></td>
+    <td class="sqft">0</td>
+    <td><input type="number" class="r"></td>
+    <td class="base">0</td>
+    <td class="waste">0</td>
+    <td class="final">0</td>
+  </tr>
+</table>
+
+<button onclick="addMaterial()">+ Add Material</button>
+
+<p class="note">14% wastage is applied only to materials.</p>
+
+<!-- ================= LABOUR ================= -->
+<h2>Labour (No Wastage)</h2>
+
+<table>
+  <tr>
+    <th>Labour Type</th>
+    <th>Amount</th>
+  </tr>
+  <tr><td>Carpentry</td><td><input type="number" class="labour"></td></tr>
+  <tr><td>Electrical</td><td><input type="number" class="labour"></td></tr>
+  <tr><td>Painting</td><td><input type="number" class="labour"></td></tr>
+</table>
+
+<!-- ================= FIXED COSTS ================= -->
+<h2>Fixed Costs (No Wastage)</h2>
+
+<table>
+  <tr>
+    <th>Item</th>
+    <th>Amount</th>
+  </tr>
+  <tr><td>Hardware</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Modular</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Transport</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Loader</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Floor</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Cleaning</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Handles</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Miscellaneous</td><td><input type="number" class="fixed"></td></tr>
+  <tr><td>Profit</td><td><input type="number" class="fixed"></td></tr>
+</table>
+
+<button onclick="calculate()">Calculate Reverse Quote</button>
+
+<div class="total-box">
+  Grand Total: ₹ <span id="grandTotal">0</span>
+</div>
+
+<p class="note">
+Quotation includes 14% material wastage. Labour & fixed charges excluded.
+</p>
+
+<script>
+function addMaterial() {
+  const table = document.getElementById("materialTable");
+  table.insertRow(-1).innerHTML = `
+<td>
+  <select class="material">
+    <option value="">Select</option>
+    <option>Plywood</option>
+    <option>MDF</option>
+    <option>HDHMR</option>
+    <option>Laminate</option>
+    <option>Board</option>
+    <option>Panel</option>
+    <option>Acrylic</option>
+    <option>Glass</option>
+    <option>Other</option>
+  </select>
+</td>
+<td><input type="number" class="l"></td>
+<td><input type="number" class="b"></td>
+<td class="sqft">0</td>
+<td><input type="number" class="r"></td>
+<td class="base">0</td>
+<td class="waste">0</td>
+<td class="final">0</td>`;
+}
+
+function calculate() {
+  let materialTotal = 0;
+
+  document.querySelectorAll("#materialTable tr").forEach((row, i) => {
+    if (i === 0) return;
+
+    const L = +row.querySelector(".l")?.value || 0;
+    const B = +row.querySelector(".b")?.value || 0;
+    const R = +row.querySelector(".r")?.value || 0;
+
+    const sqft = L * B;
+    const base = sqft * R;
+    const waste = base * 0.14;
+    const finalAmt = base + waste;
+
+    row.querySelector(".sqft").innerText = sqft.toFixed(2);
+    row.querySelector(".base").innerText = base.toFixed(2);
+    row.querySelector(".waste").innerText = waste.toFixed(2);
+    row.querySelector(".final").innerText = finalAmt.toFixed(2);
+
+    materialTotal += finalAmt;
+  });
+
+  let labourTotal = 0;
+  document.querySelectorAll(".labour").forEach(i => {
+    labourTotal += +i.value || 0;
+  });
+
+  let fixedTotal = 0;
+  document.querySelectorAll(".fixed").forEach(i => {
+    fixedTotal += +i.value || 0;
+  });
+
+  document.getElementById("grandTotal").innerText =
+    (materialTotal + labourTotal + fixedTotal).toFixed(2);
+}
+</script>
+
+</body>
+</html>
